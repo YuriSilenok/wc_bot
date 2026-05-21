@@ -1,13 +1,17 @@
-from vkbottle.bot import Bot, Message
-from keyboards import get_main_keyboard
+from vkbottle.framework.labeler.bot import BotLabeler
+from vkbottle.bot import Message
+from keyboards import get_keyboard
+from filters.permition import IsPermission
+from utils import get_or_create_user
 
+labeler = BotLabeler()
 
-def register_common_handlers(bot: Bot):
-
-    @bot.on.message()
-    async def command_unknown(message: Message):
-        await message.answer(
-            "Не понимаю такую команду.\n"
-            "Напиши 'Помощь', чтобы увидеть список доступных команд.",
-            keyboard=get_main_keyboard(),
-        )
+# для всех юзеров одинаковая помощь
+@labeler.message()
+async def command_unknown(message: Message):
+    user = get_or_create_user(message)
+    await message.answer(
+        "Не понимаю такую команду.\n"
+        "Напиши 'Помощь', чтобы увидеть список доступных команд.",
+        keyboard=get_keyboard(user),
+    )
